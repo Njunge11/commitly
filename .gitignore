@@ -141,3 +141,7 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Local planning docs
+docs/DESIGN.md
+docs/TEST_PLAN.md
