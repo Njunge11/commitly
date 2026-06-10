@@ -38,7 +38,9 @@ bower_components
 build/Release
 
 # Dependency directories
-node_modules/
+# no trailing slash: must also match the node_modules symlink that tend-cli
+# creates in its temp worktrees (dir-only patterns don't match symlinks)
+node_modules
 jspm_packages/
 
 # Snowpack dependency directory (https://snowpack.dev/)
