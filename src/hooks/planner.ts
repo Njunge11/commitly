@@ -9,13 +9,13 @@ export type HookCapability =
   | "change-coverage"
   | "conventional-commit";
 
-export type HookPlanAction =
+type HookPlanAction =
   | "run-with-commitly"
   | "covered-by-repo-hook"
   | "run-by-git-only"
   | "skipped";
 
-export type HookPlanConfidence = "high" | "medium" | "low";
+type HookPlanConfidence = "high" | "medium" | "low";
 
 export type RepoHookSignal = {
   id: string;
@@ -24,14 +24,14 @@ export type RepoHookSignal = {
   confidence?: HookPlanConfidence;
 };
 
-export type CapabilityHookPlanItem = {
+type CapabilityHookPlanItem = {
   capability: HookCapability;
   action: Exclude<HookPlanAction, "run-by-git-only">;
   confidence: HookPlanConfidence;
   reason: string;
 };
 
-export type GitOnlyHookPlanItem = {
+type GitOnlyHookPlanItem = {
   hookId: string;
   source: string;
   action: "run-by-git-only";

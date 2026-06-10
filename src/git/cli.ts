@@ -11,7 +11,7 @@ import type { PrGitAdapter } from "../pr/workflow.ts";
 
 const execFileAsync = promisify(execFile);
 
-export type GitCli = CommitStagingGit &
+type GitCli = CommitStagingGit &
   StagedManifestGit &
   GitCommitAdapter &
   BranchGitAdapter &

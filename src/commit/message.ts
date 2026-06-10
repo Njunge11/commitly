@@ -155,9 +155,54 @@ function hasBody(message: string): boolean {
 
 function findInventedIssueRef(message: string, knownIssueRefs: string[]): string | undefined {
   const known = new Set(knownIssueRefs);
-  const refs = message.match(/(?:[A-Z][A-Z0-9]+-\d+|(?:[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+)?#\d+)/g) ?? [];
+  const jiraRefs = message.match(/[A-Z][A-Z0-9]+-\d+/g) ?? [];
+  const fullGithubRefs = extractFullGithubRefs(message);
+  const bareRefs = (message.match(/#\d+/g) ?? []).filter(
+    (ref) => !fullGithubRefs.some((full) => full.endsWith(ref)),
+  );
+  const refs = [...jiraRefs, ...fullGithubRefs, ...bareRefs];
 
   return refs.find((ref) => !known.has(ref));
+}
+
+function isGithubRefChar(c: string): boolean {
+  return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+    (c >= '0' && c <= '9') || c === '_' || c === '.' || c === '-';
+}
+
+function scanRefCharsBackward(message: string, start: number, limit: number): number {
+  let pos = start;
+  while (pos >= limit && isGithubRefChar(message[pos]!)) pos--;
+  return pos;
+}
+
+function tryParseGithubRef(message: string, hashPos: number, numEnd: number, lastMatchEnd: number): string | null {
+  const k = scanRefCharsBackward(message, hashPos - 1, lastMatchEnd);
+  const repoStart = k + 1;
+  if (k < lastMatchEnd || message[k] !== '/' || repoStart === hashPos) return null;
+  const l = scanRefCharsBackward(message, k - 1, lastMatchEnd);
+  const ownerStart = l + 1;
+  if (ownerStart === k) return null;
+  return message.slice(ownerStart, numEnd);
+}
+
+function extractFullGithubRefs(message: string): string[] {
+  const results: string[] = [];
+  let i = 0;
+  let lastMatchEnd = 0;
+  while (i < message.length) {
+    if (message[i] !== '#') { i++; continue; }
+    let numEnd = i + 1;
+    while (numEnd < message.length && message[numEnd]! >= '0' && message[numEnd]! <= '9') numEnd++;
+    if (numEnd === i + 1) { i++; continue; }
+    const ref = tryParseGithubRef(message, i, numEnd, lastMatchEnd);
+    if (ref !== null) {
+      results.push(ref);
+      lastMatchEnd = numEnd;
+    }
+    i = numEnd;
+  }
+  return results;
 }
 
 function hasBreakingChange(groups: ChangeGroup[]): boolean {
