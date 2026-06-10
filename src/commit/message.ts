@@ -153,9 +153,26 @@ function hasBody(message: string): boolean {
   return lines.length > 2 && lines.slice(1).some((line) => line.trim().length > 0);
 }
 
+function extractJiraRefs(message: string): string[] {
+  const results: string[] = [];
+  let i = 0;
+  while (i < message.length) {
+    if (message[i]! < 'A' || message[i]! > 'Z') { i++; continue; }
+    let j = i + 1;
+    while (j < message.length && ((message[j]! >= 'A' && message[j]! <= 'Z') || (message[j]! >= '0' && message[j]! <= '9'))) j++;
+    if (j === i + 1 || j >= message.length || message[j] !== '-') { i = j; continue; }
+    let k = j + 1;
+    while (k < message.length && message[k]! >= '0' && message[k]! <= '9') k++;
+    if (k === j + 1) { i = k; continue; }
+    results.push(message.slice(i, k));
+    i = k;
+  }
+  return results;
+}
+
 function findInventedIssueRef(message: string, knownIssueRefs: string[]): string | undefined {
   const known = new Set(knownIssueRefs);
-  const jiraRefs = message.match(/[A-Z][A-Z0-9]+-\d+/g) ?? [];
+  const jiraRefs = extractJiraRefs(message);
   const fullGithubRefs = extractFullGithubRefs(message);
   const bareRefs = (message.match(/#\d+/g) ?? []).filter(
     (ref) => !fullGithubRefs.some((full) => full.endsWith(ref)),
