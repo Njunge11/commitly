@@ -74,6 +74,6 @@ function parseDraft(draft: string): { title: string; body: string } {
 }
 
 function uniqueIssueRefs(value: string): string[] {
-  const refs = value.match(/(?:[A-Z][A-Z0-9]+-\d+|(?:[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+)?#\d+)/g) ?? [];
+  const refs = value.match(/(?:[A-Z][A-Z0-9]{0,19}-\d{1,10}|[a-zA-Z0-9_.-]{1,200}\/[a-zA-Z0-9_.-]{1,200}#\d{1,10}|#\d{1,10})/g) ?? [];
   return Array.from(new Set(refs));
 }
